@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bundle Hub & Web Studio Pro</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #060913;
+      color: #f8fafc;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+    }
+    input, select, textarea, button {
+      font-family: inherit;
+    }
+    #hud {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 100;
+    }
+    #hud .panel-body {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+  <!-- HUD Minimalis untuk Tombol Akses Cepat -->
+  <div id="hud">
+    <div class="panel-body"></div>
+  </div>
+
+  <!-- Library Three.js untuk Elemen View 3D di Bundle Studio -->
+  <script>
+    const s3d = document.createElement("script");
+    s3d.src = ["https://unpkg.com", "three@0.128.0", "build", "three.min.js"].join("/");
+    document.head.appendChild(s3d);
+  </script>
+<script type="module">
+  const cdnUrl = ["https:/", "cdn.jsdelivr.net", "npm", "@huggingface", "transformers@3.4.0", "dist", "transformers.min.js"].join("/");
+  import(cdnUrl).then(({ pipeline }) => {
+    window.loadBrowserQA = () => pipeline("question-answering", "Xenova/distilbert-base-cased-distilled-squad");
+  });
+</script>
+ 
+
+  <script src="bundle_studio.js"></script>
+  <script src="bundle_studio_part2.js"></script>
+  <script src="sync_akun.js"></script>
+  <script src="event_sheet.js"></script>
+  <script src="thazai.js"></script>
+</body>
