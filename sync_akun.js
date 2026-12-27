@@ -471,3 +471,25 @@
     bdlBukaPortal();
   }
 })();
+// =========================================================
+// WAJIB SIGN IN / SIGN UP SAAT MASUK WEB UTAMA (NON-LINK)
+// =========================================================
+(function () {
+  const isSharedBundleLink = new URLSearchParams(location.search).has("id");
+
+  // 1. Jika bukan link khusus bundle (?id=...), hapus sesi lama & wajibkan Sign In/Up
+  if (!isSharedBundleLink) {
+    sessionStorage.removeItem("GTA_SANDBOX_TAB_UID");
+    localStorage.removeItem("GTA_SANDBOX_SESSION_UID");
+    localStorage.removeItem("GTA_SANDBOX_USER_ID");
+
+    setTimeout(() => {
+      if (typeof window._syncBukaAuth === "function") {
+        window._syncBukaAuth("signin");
+      }
+      if (typeof window._syncUpdateFab === "function") {
+        window._syncUpdateFab();
+      }
+    }, 80);
+  }
+})();
