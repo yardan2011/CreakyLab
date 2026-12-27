@@ -2409,3 +2409,270 @@ window.BDL_UTAMA_MTK = window.BDL_UTAMA_MTK || { id: "__none__" };
 
   setTimeout(cekShortLinkMasuk, 100);
 })();
+// =========================================================
+// GDEVELOP OBJECTS — KOTAK 1: PROPERTIES, GROUP & RENAME
+// =========================================================
+window.cs3BukaObjProperties = function (t, curPg, el) {
+  if (!el) return;
+  let pop = document.getElementById("cs3-obj-prop-modal");
+  if (!pop) {
+    pop = bdlEl("div", "position:fixed;inset:0;z-index:99996;background:rgba(5,8,17,.85);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:14px;font-family:system-ui;");
+    pop.id = "cs3-obj-prop-modal";
+    document.body.appendChild(pop);
+  }
+  pop.style.display = "flex";
+  pop.innerHTML = "";
+
+  const card = bdlEl("div", "background:#0f172a;border:1px solid #38bdf8;border-radius:16px;padding:16px;width:420px;max-width:95vw;max-height:88vh;overflow-y:auto;display:grid;gap:10px;color:#f8fafc;box-shadow:0 20px 50px rgba(0,0,0,.85);");
+
+  const head = bdlEl("div", "display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #1e293b;padding-bottom:8px;");
+  const inName = document.createElement("input");
+  inName.value = el.namaObjek || el.id;
+  inName.placeholder = "Nama Objek (misal: Tombol_Mulai)";
+  inName.style.cssText = "flex:1;padding:6px 9px;background:#1e293b;color:#facc15;font-weight:800;border:1px solid #475569;border-radius:7px;font-size:13px;";
+  inName.oninput = () => { el.namaObjek = inName.value.trim() || el.id; };
+
+  head.append(
+    bdlEl("span", "font-size:16px;", "⚙️"),
+    inName,
+    bdlBtn("✕", "#dc2626;padding:5px 10px;font-weight:800", () => { pop.style.display = "none"; bdlBukaMakerPage(); })
+  );
+  card.appendChild(head);
+
+  curPg.objGroups = curPg.objGroups || Array.of();
+  const rowGrp = bdlEl("div", "display:flex;gap:6px;align-items:center;font-size:12px;");
+  const sGrp = document.createElement("select");
+  sGrp.style.cssText = "flex:1;padding:6px;background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:7px;";
+  sGrp.appendChild(new Option("-- Tanpa Group (Utama) --", "", false, !el.groupId));
+  curPg.objGroups.forEach(g => sGrp.appendChild(new Option("📁 Group: " + g.nama, g.id, false, el.groupId === g.id)));
+  sGrp.onchange = () => { el.groupId = sGrp.value; };
+  rowGrp.append(bdlEl("b", "color:#94a3b8;", "Group:"), sGrp);
+  card.appendChild(rowGrp);
+
+  const taTeks = document.createElement("textarea");
+  taTeks.rows = 2; taTeks.value = el.teks || "";
+  taTeks.placeholder = "Isi teks / URL...";
+  taTeks.style.cssText = "width:100%;padding:7px;background:#1e293b;color:#fff;border:1px solid #334155;border-radius:7px;box-sizing:border-box;font-size:12px;";
+  taTeks.oninput = () => { el.teks = taTeks.value; };
+  card.append(bdlEl("small", "color:#94a3b8;font-weight:700;", "Teks / Konten Utama:"), taTeks);
+
+  if (el.teks2 !== undefined) {
+    const inT2 = document.createElement("input");
+    inT2.value = el.teks2 || "";
+    inT2.placeholder = "Teks 2 / Kunci Jawaban / Variabel...";
+    inT2.style.cssText = "padding:6px 8px;background:#1e293b;color:#4ade80;border:1px solid #334155;border-radius:7px;font-size:12px;";
+    inT2.oninput = () => { el.teks2 = inT2.value; };
+    card.append(bdlEl("small", "color:#94a3b8;font-weight:700;", "Teks Tambahan / Target:"), inT2);
+  }
+
+  const gridPos = bdlEl("div", "display:grid;grid-template-columns:repeat(4,1fr);gap:5px;font-size:11px;");
+  Array.of(["X", "x"], ["Y", "y"], ["W", "w"], ["H", "h"]).forEach(([lbl, key]) => {
+    const w = bdlEl("label", "display:grid;gap:2px;", lbl);
+    const inp = document.createElement("input");
+    inp.type = "number"; inp.value = el[key] || 0;
+    inp.style.cssText = "width:100%;padding:4px;background:#1e293b;color:#fff;border:1px solid #334155;border-radius:5px;box-sizing:border-box;";
+    inp.oninput = () => { el[key] = Number(inp.value); };
+    w.appendChild(inp); gridPos.appendChild(w);
+  });
+  card.append(bdlEl("small", "color:#94a3b8;font-weight:700;", "Posisi & Ukuran:"), gridPos);
+
+  const foot = bdlEl("div", "display:flex;gap:6px;margin-top:6px;");
+  if (typeof window.cs3BukaEditorVariabel === "function") {
+    foot.appendChild(bdlBtn("🎯 Instance Vars", "#7c3aed;color:#fff;font-weight:700;font-size:11.5px", () => {
+      cs3BukaEditorVariabel(t, "instance", el.id);
+    }));
+  }
+  foot.appendChild(bdlBtn("✅ Terapkan & Tutup", "#10b981;color:#022c22;font-weight:800;flex:1;font-size:12px", () => {
+    pop.style.display = "none";
+    bdlBukaMakerPage();
+  }));
+  card.appendChild(foot);
+  pop.appendChild(card);
+};
+// =========================================================
+// GDEVELOP OBJECTS — KOTAK 2: LAYER EXPLORER & QUICK RENAME
+// =========================================================
+(function () {
+  const leftPrev = window.cs3LeftPanel;
+  window.cs3LeftPanel = function (work, t, curPg) {
+    leftPrev(work, t, curPg);
+    if (cs3LTab !== "layer") return;
+
+    const box = work.firstElementChild;
+    if (!box) return;
+    const tabs = box.firstElementChild;
+    box.innerHTML = "";
+    box.appendChild(tabs);
+
+    curPg.objGroups = curPg.objGroups || Array.of();
+
+    const topAct = bdlEl("div", "display:flex;gap:4px;");
+    topAct.appendChild(bdlBtn("+ Buat Group Objek", "#0284c7;color:#fff;font-weight:800;font-size:11px;flex:1;padding:6px", () => {
+      const nm = prompt("Nama Group Objek (contoh: Tombol_Kuis, Soal_1):", "Group_" + (curPg.objGroups.length + 1));
+      if (!nm) return;
+      curPg.objGroups.push({ id: "grp_" + Date.now(), nama: nm.trim(), collapsed: false });
+      bdlBukaMakerPage();
+    }));
+    box.appendChild(topAct);
+
+    const renderItemObjek = (el, indent = false) => {
+      const aktif = cs3Sels.includes(el.id);
+      const r = bdlEl("div", `display:flex;justify-content:space-between;align-items:center;padding:5px 7px;border-radius:7px;cursor:pointer;font-size:11px;margin-left:${indent ? "12px" : "0"};background:${aktif ? "#0284c7" : "#1e293b"};border:1px solid ${aktif ? "#38bdf8" : "#334155"};`);
+      const namaTampil = el.namaObjek || `${el.jenis}_${el.id.slice(-4)}`;
+      const lb = bdlEl("span", "overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:105px;font-weight:700;", (el.locked ? "🔒 " : "") + namaTampil);
+      lb.title = namaTampil + " (Klik pilih, Double-klik Properties)";
+      lb.onclick = () => { cs3Sels = Array.of(el.id); bdlBukaMakerPage(); };
+      lb.ondblclick = () => cs3BukaObjProperties(t, curPg, el);
+
+      const ac = bdlEl("div", "display:flex;gap:2px;align-items:center;");
+      const bProp = bdlBtn("⚙️", "#0f172a;color:#facc15;padding:2px 5px;font-size:10.5px;border-radius:5px", e => {
+        e.stopPropagation();
+        cs3BukaObjProperties(t, curPg, el);
+      });
+      bProp.title = "Properties & Rename";
+
+      const bEye = bdlBtn(el.hidden ? "🙈" : "👁️", "transparent;padding:2px;font-size:11px", e => {
+        e.stopPropagation();
+        el.hidden = !el.hidden;
+        bdlBukaMakerPage();
+      });
+      ac.append(bProp, bEye);
+      r.append(lb, ac);
+      box.appendChild(r);
+    };
+
+    curPg.objGroups.forEach((grp, gi) => {
+      const members = curPg.elemen.filter(e => e.groupId === grp.id);
+      const gRow = bdlEl("div", "display:flex;justify-content:space-between;align-items:center;background:#172554;border:1px solid #1d4ed8;padding:5px 7px;border-radius:7px;font-size:11px;margin-top:2px;");
+      const gLbl = bdlEl("b", "color:#93c5fd;cursor:pointer;", `${grp.collapsed ? "▶" : "▼"} 📁 ${grp.nama} (${members.length})`);
+      gLbl.onclick = () => { grp.collapsed = !grp.collapsed; bdlBukaMakerPage(); };
+
+      const gCtrl = bdlEl("div", "display:flex;gap:3px;");
+      gCtrl.append(
+        bdlBtn("✏️", "transparent;padding:1px 3px;font-size:10px", () => {
+          const baru = prompt("Ubah nama Group:", grp.nama);
+          if (baru) { grp.nama = baru.trim(); bdlBukaMakerPage(); }
+        }),
+        bdlBtn("×", "transparent;color:#f87171;padding:1px 4px;font-weight:800", () => {
+          members.forEach(m => { m.groupId = ""; });
+          curPg.objGroups.splice(gi, 1);
+          bdlBukaMakerPage();
+        })
+      );
+      gRow.append(gLbl, gCtrl);
+      box.appendChild(gRow);
+
+      if (!grp.collapsed) members.forEach(m => renderItemObjek(m, true));
+    });
+
+    const bebas = curPg.elemen.filter(e => !e.groupId || !curPg.objGroups.some(g => g.id === e.groupId));
+    if (!bebas.length && !curPg.objGroups.length) {
+      box.appendChild(bdlEl("small", "color:#64748b;text-align:center;padding:10px;", "Belum ada objek di halaman ini."));
+    }
+    bebas.slice().reverse().forEach(el => renderItemObjek(el, false));
+  };
+
+  const rightPrev = window.cs3RightPanel;
+  window.cs3RightPanel = function (work, t, curPg, sel, selList) {
+    rightPrev(work, t, curPg, sel, selList);
+    if (!sel) return;
+    const box = work.lastElementChild;
+    if (!box || document.getElementById("cs3-quick-prop-bar")) return;
+
+    const bar = bdlEl("div", "display:flex;gap:4px;align-items:center;background:#090d16;border:1px solid #334155;padding:4px 6px;border-radius:7px;");
+    bar.id = "cs3-quick-prop-bar";
+    const inNm = document.createElement("input");
+    inNm.value = sel.namaObjek || sel.id;
+    inNm.title = "Klik untuk mengganti nama objek";
+    inNm.style.cssText = "flex:1;min-width:0;padding:3px 6px;background:#1e293b;color:#facc15;font-weight:700;border:1px solid #334155;border-radius:5px;font-size:11px;";
+    inNm.oninput = () => { sel.namaObjek = inNm.value.trim() || sel.id; };
+
+    bar.append(
+      inNm,
+      bdlBtn("⚙️ Props", "#0284c7;color:#fff;font-size:10.5px;padding:4px 7px;font-weight:700", () => cs3BukaObjProperties(t, curPg, sel))
+    );
+    box.insertBefore(bar, box.children[1]);
+  };
+})();
+// =========================================================
+// GDEVELOP OBJECTS — KOTAK 3: DROPDOWN EVENT SHEET & GROUP ACTION
+// =========================================================
+(function () {
+  const renderSheetPrev = window._esRenderSheet;
+  if (typeof renderSheetPrev === "function") {
+    window._esRenderSheet = function () {
+      renderSheetPrev();
+      const modal = document.getElementById("es-gd-modal");
+      const draft = window.bdlDraft;
+      if (!modal || !draft) return;
+
+      modal.querySelectorAll("input[placeholder='id_objek']").forEach(inp => {
+        if (inp.dataset.upgradedPicker) return;
+        inp.dataset.upgradedPicker = "1";
+        inp.style.display = "none";
+
+        const wrapPick = bdlEl("span", "display:inline-flex;gap:3px;align-items:center;");
+        const sPg = document.createElement("select");
+        sPg.className = "gd5-sel";
+        sPg.style.maxWidth = "95px";
+
+        const sObj = document.createElement("select");
+        sObj.className = "gd5-sel";
+        sObj.style.cssText = "max-width:135px;color:#1d4ed8;background:#eff6ff;border-color:#93c5fd;";
+
+        let initPgId = draft.pages?.[0]?.id || "";
+        (draft.pages || Array.of()).forEach(p => {
+          if ((p.elemen || Array.of()).some(e => e.id === inp.value) || (p.objGroups || Array.of()).some(g => g.id === inp.value)) {
+            initPgId = p.id;
+          }
+          sPg.appendChild(new Option("Hal: " + p.nama, p.id, false, p.id === initPgId));
+        });
+
+        const isiDropdownObjek = (pgId) => {
+          sObj.innerHTML = "";
+          sObj.appendChild(new Option("-- Pilih Objek --", "", false, !inp.value));
+          const pg = (draft.pages || Array.of()).find(p => p.id === pgId);
+          if (!pg) return;
+
+          (pg.objGroups || Array.of()).forEach(g => {
+            sObj.appendChild(new Option(`📁 [Group] ${g.nama}`, g.id, false, inp.value === g.id));
+          });
+          (pg.elemen || Array.of()).forEach(e => {
+            const label = e.namaObjek || `${e.jenis} (${(e.teks || "").slice(0, 10)})`;
+            sObj.appendChild(new Option(`🧱 ${label}`, e.id, false, inp.value === e.id));
+          });
+        };
+
+        isiDropdownObjek(initPgId);
+        sPg.onchange = () => isiDropdownObjek(sPg.value);
+        sObj.onchange = () => {
+          inp.value = sObj.value;
+          inp.dispatchEvent(new Event("input"));
+        };
+
+        wrapPick.append(sPg, sObj);
+        inp.parentNode.insertBefore(wrapPick, inp.nextSibling);
+      });
+    };
+  }
+
+  // Jalankan aksi massal jika target di Event Sheet adalah ID Group (grp_...)
+  if (window.ES_ENGINE && window.ES_ENGINE.actions) {
+    ["show_obj", "hide_obj", "toggle_obj", "pulse_obj", "shake_obj"].forEach(actKey => {
+      const actAsli = ES_ENGINE.actions[actKey];
+      if (!actAsli) return;
+      const fnLama = actAsli.fn;
+      actAsli.fn = function (ctx, p) {
+        const targetId = p[0];
+        if (String(targetId).startsWith("grp_")) {
+          const pg = ctx.bundle?.pages?.[ctx.pageIndex];
+          (pg?.elemen || Array.of()).filter(el => el.groupId === targetId).forEach(el => {
+            fnLama(ctx, [el.id, ...p.slice(1)]);
+          });
+          return;
+        }
+        fnLama(ctx, p);
+      };
+    });
+  }
+})();
